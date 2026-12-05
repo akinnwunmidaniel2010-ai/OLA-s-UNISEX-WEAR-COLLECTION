@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" type="jpeg" href="icon/logo.png">
+        <link rel="stylesheet" href="css/index.css">
+        <title>OLA's UNISEX WEARS COLLECTION</title>
+    </head>
+    <body>
+        <header class="header">
+            <h1 class="h1">
+                OLA's UNISEX <br>
+                <span class="span-head">WEARS COLLECTION</span>
+            </h1>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav class="nav" id="navLink">
+                <ul class="ul">
+                    <a class="a1" href="index.html">Home</a>
+                    <a class="a2" href="shop.html" target="_blank">Shop</a>
+                    <a class="a3" href="about.html" target="_blank">About</a>
+                    <a class="a4" href="contact.html" target="_blank">Contact</a>
+                </ul>
+            </nav>
+            <div class="dv-im">
+                <img class="search" src="icon/search.png">
+                <img class="cart" src="icon/cart.png">
+            </div>
+        </header>
+        <section>
+            <div>
+                <div class="section-div1">
+                    <h1 class="elevate">
+                        ELEVATE YOUR <br>
+                        <span class="elevate-span">STREET STYLE</span>
+                    </h1>
+                    <p class="about">
+                        Discover modern streetwear made for confidence. <br>
+                        Premium <strong>hoodies,baggy jeans,gown,up and <br>
+                        down,shoes,wrist watch and all wears for both male <br>
+                        and female</strong>
+                    </p>
+                    <div class="link-div">
+                        <a class="shop-a" href="shop.html" target="_blank">
+                            <button class="shop-butt">Shop Now</button>
+                        </a>
+                        <a class="what-a" href="https://wa.me/2348088352029?text=Hello%20OLA'S!%20I%20want%20to%20order%20" target="_blank">
+                            <button class="what-butt">
+                                <img class="im-what" src="icon/WHATSAPP.png">
+                                <p>Order on WhatsApp</p>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+                <div class="video-div">
+                    <video class="video" src="OLA’s UNISEX WEARS COLLECTION.mp4" autoplay muted loop playsinline></video>
+                    <img class="what" src="image/whatsapp (1).jpeg">
+                </div>    
+            </div>
+            <div>
+                <h1 class="shop">SHOP WHAT YOU WANT </h1>
+                <div class="total-im">
+                    <div class="i1">
+                        <div class="im1">
+                            <p class="brand">88 Varsity Zip-Up Hoodie</p>
+                            <img class="imm" src="image/whatsapp (10).jpeg">
+                            <button class="shop-buttim" data-product="88 Varsity Zip-Up Hoodie">SHOP NOW</button>
+                        </div>
+                        <div class="im2">
+                            <p class="brand">Keyhole Draped Gown</p>
+                            <img class="imm" src="image/whatsapp (100).jpeg">
+                            <button class="shop-buttim" data-product="Keyhole Draped Gown">SHOP NOW</button>
+                        </div>
+                        <div class="im3">
+                            <p class="brand">Dreamy Spider Print T-Shirt</p>
+                            <img class="imm" src="image/whatsapp (50).jpeg">
+                            <button class="shop-buttim" data-product="Dreamy Spider Print T-Shirt">SHOP NOW</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="im1">
+                            <p class="brand">Flame Patch Baggy Jeans</p>
+                            <img class="imm" src="image/whatsapp (15).jpeg">
+                            <button class="shop-buttim" data-product="Flame Patch Baggy Jeans">SHOP NOW</button>
+                        </div>
+                        <div class="im2">
+                            <p class="brand">Braided Leather Bracelet</p>
+                            <img class="imm" src="image/whatsapp (39).jpeg">
+                            <button class="shop-buttim" data-product="Braided Leather Bracelet">SHOP NOW</button>
+                        </div>
+                        <div class="im3">
+                            <p class="brand">Vandelay 39 Up and Down</p>
+                            <img class="imm" src="image/whatsapp (96).jpeg">
+                            <button class="shop-buttim" data-product="Vandelay 39 Up and Down">SHOP NOW</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="shopnow">
+                <a class="shop-aa" href="shop.html" target="_blank">
+                    <button class="now-butt">
+                        <p>GO TO SHOP NOW</p>
+                        <img class="oip" src="icon/oip.png">
+                    </button>
+                </a>
+            </div>
+        </section>
+        <footer class="footer">
+            <div class="footdv">
+                <h3 class="hfoot">OLA's UNIXES WEARS COLLECTION - </h3>
+                <p class="pfoot">Your plug for trendy wears. Hoodies, Gowns, Up and Down, Jeans, 2-Piece Sets & Accessories. Quality styles, affordable prices, fast delivery.</p>
+            </div>
+            <div class="footdv">
+                <div class="ds">Address:</div>
+                <div class="ds">
+                    24 adeola adefolabi street off agric-road fagba lagos
+                </div>
+                <div class="ds1">WhatsApp:</div>
+                <div class="ds">08088352029</div>
+                <div class="ds1">Tel:</div>
+                <div class="ds">08088352029</div>
+            </div>
+        </footer>
+        <script>
+            function toggleMenu(){
+                document.getElementById("navLink").classList.toggle("active");
+                }
+
+                window.alert("Welcome to OLA's Unisex Wears Collection");
+                window.alert("We have all possible Unisex wears you will like");
+
+                // Home SHOP NOW - carry name + picture go order.html
+                document.querySelectorAll(".shop-buttim").forEach(function(btn){
+                btn.addEventListener("click", function(){
+                    var product = btn.getAttribute("data-product");
+                    // Find picture from the img wey dey near the button for home
+                    var card = btn.closest("div");
+                    var img = card ? card.querySelector("img.imm") : null;
+                    var image = img ? img.getAttribute("src") : "";
+                    window.location.href = "order.html?product=" + encodeURIComponent(product) + "&image=" + encodeURIComponent(image);
+                });
+            });
+        </script>
+    </body>
+</html>

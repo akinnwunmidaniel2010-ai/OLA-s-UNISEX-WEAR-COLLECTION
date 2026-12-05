@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/shop.css">
+    <title>Shop - OLA's UNISEX WEARS</title>
+</head>
+<body>
+    <header class="header">
+        <!-- CLICK THIS LOGO = ADMIN, E GO ASK PASSWORD -->
+        <h1 class="h1" id="adminLogo" style="cursor:pointer;" title="Admin">OLA's UNISEX <br><span class="span-head">WEARS COLLECTION</span></h1>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html" class="active">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <h1 class="shop-title">SHOP <span>WHAT YOU WANT</span></h1>
+
+    <!-- SEARCH -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search e.g jeans, hoodie, gown, bracelet...">
+        <button id="searchBtn">Search</button>
+        <button id="clearBtn">Clear</button>
+    </div>
+
+    <!-- CATEGORY -->
+    <div class="category-box" id="categoryBox">
+        <button class="cat-btn active" data-cat="All">All</button>
+        <button class="cat-btn" data-cat="Jeans">Jeans</button>
+        <button class="cat-btn" data-cat="Gown">Gown</button>
+        <button class="cat-btn" data-cat="Tops">Tops</button>
+        <button class="cat-btn" data-cat="Round neck">Round neck</button>
+        <button class="cat-btn" data-cat="Polo">Polo</button>
+        <button class="cat-btn" data-cat="Up and down">Up and down</button>
+        <button class="cat-btn" data-cat="Skirt">Skirt</button>
+        <button class="cat-btn" data-cat="Shoes">Shoes</button>
+        <button class="cat-btn" data-cat="Slippers">Slippers</button>
+        <button class="cat-btn" data-cat="Wristbands">Wristbands</button>
+        <button class="cat-btn" data-cat="Wristwatch">Wristwatch</button>
+        <button class="cat-btn" data-cat="Bracelet">Bracelet</button>
+        <button class="cat-btn" data-cat="Jewelry">Jewelry</button>
+    </div>
+
+    <p class="count" id="countText">Showing 100 products</p>
+
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="no-result" id="noResult" style="display:none;">No product found. Try another word or category.</p>
+
+    <script>
+        // ===== SECRET ADMIN DOOR =====
+        var ADMIN_PASSWORD = "Ola12345678";
+        document.getElementById("adminLogo").addEventListener("click", function(){
+            var pass = prompt("Enter Admin Password to open Admin Page:");
+            if(pass === null){ return; }
+            if(pass === ADMIN_PASSWORD){
+                sessionStorage.setItem("ola_admin", "yes");
+                window.location.href = "admin.html";
+            } else {
+                alert("Wrong password! You cannot enter Admin Page.");
+            }
+        });
+
+        var products = [
+        { n:1, name:"Brown Keyhole Draped Gown", cat:"Gown" },
+        { n:2, name:"Shimmer Shirt & Shorts Set - Green & Pink", cat:"Up and down" },
+        { n:3, name:"Striped Henley T-Shirt", cat:"Tops" },
+        { n:4, name:"Striped Henley T-Shirt", cat:"Tops" },
+        { n:5, name:"Grey Graffiti Air Force Sneakers", cat:"Shoes" },
+        { n:6, name:"Black Naked Wolfe Chunky Sneakers", cat:"Shoes" },
+        { n:7, name:"White & Light Blue Nike Air Max Sneakers", cat:"Shoes" },
+        { n:8, name:"Black 88 Zip-Up Hoodie", cat:"Tops" },
+        { n:9, name:"Dark Green 88 Zip-Up Hoodie", cat:"Tops" },
+        { n:10, name:"88 Varsity Zip-Up Hoodie", cat:"Tops" },
+        { n:11, name:"Off-White 88 Zip-Up Hoodie", cat:"Tops" },
+        { n:12, name:"White I'm Not Who You Think Zip-Up Hoodie", cat:"Tops" },
+        { n:13, name:"Brown Camo Baggy Cargo Pants", cat:"Jeans" },
+        { n:14, name:"Brown I'm Not Who You Think Zip-Up Hoodie", cat:"Tops" },
+        { n:15, name:"Flame Patch Baggy Jeans", cat:"Jeans" },
+        { n:16, name:"Light Blue Baggy Oval Logo Jeans", cat:"Jeans" },
+        { n:17, name:"Light Blue Baggy Bleached Stripe Jeans", cat:"Jeans" },
+        { n:18, name:"Light Blue Baggy Cross Cargo Jeans", cat:"Jeans" },
+        { n:19, name:"Light Blue Baggy Wavy Seam Jeans", cat:"Jeans" },
+        { n:20, name:"Black Baggy Star Print Jeans", cat:"Jeans" },
+        { n:21, name:"Black Washed Baggy Patchwork Jeans", cat:"Jeans" },
+        { n:22, name:"Vintage Wash Baggy Side-Stripe Jeans", cat:"Jeans" },
+        { n:23, name:"Black Nope Not Today Girl Graphic T-Shirt", cat:"Round neck" },
+        { n:24, name:"Multicolour Geometric Shirt & Purple Trousers Set", cat:"Up and down" },
+        { n:25, name:"Black Girl Power Queen Graphic T-Shirt", cat:"Round neck" },
+        { n:26, name:"White Praying Hands Shirt & Trousers Set", cat:"Up and down" },
+        { n:27, name:"Black & White Vertical Striped Shirt & Trousers Set", cat:"Up and down" },
+        { n:28, name:"Orange, Black & White Striped Shirt & Trousers Set", cat:"Up and down" },
+        { n:29, name:"Purple Baggy Cargo Jeans", cat:"Jeans" },
+        { n:30, name:"Light Blue Baggy Side-Zip Jeans", cat:"Jeans" },
+        { n:31, name:"Dark Wash Baggy Side-Stripe Jeans", cat:"Jeans" },
+        { n:32, name:"Vintage Wash Baggy Gold Embroidered Jeans", cat:"Jeans" },
+        { n:33, name:"Black Baggy Logo Belt Jeans", cat:"Jeans" },
+        { n:34, name:"Light Blue Baggy Camo Cargo Jeans", cat:"Jeans" },
+        { n:35, name:"White Baggy Flower Embroidered Jeans", cat:"Jeans" },
+        { n:36, name:"Black Leather Multi-Layer Bracelet Set", cat:"Wristbands" },
+        { n:37, name:"Braided Leather Chain Bracelet", cat:"Bracelet" },
+        { n:38, name:"Black Leather Double-Layer Bracelet", cat:"Wristbands" },
+        { n:39, name:"Braided Leather Bracelet", cat:"Bracelet" },
+        { n:40, name:"Black Leather Bracelet Set - Gold Tip", cat:"Bracelet" },
+        { n:41, name:"Black Leather Bracelet - Gold Clasp", cat:"Wristbands" },
+        { n:42, name:"Black & Gold Leather Bracelet", cat:"Bracelet" },
+        { n:43, name:"Black & Gold Beaded Bracelet Set", cat:"Jewelry" },
+        { n:44, name:"Black Leather Bracelet - Gold & Silver Tip", cat:"Wristbands" },
+        { n:45, name:"Black Baggy Cargo Pants", cat:"Jeans" },
+        { n:46, name:"Grey & Pink Baggy Cargo Jeans", cat:"Jeans" },
+        { n:47, name:"White Oversized Shirt", cat:"Tops" },
+        { n:48, name:"Luxury Watch Set", cat:"Wristwatch" },
+        { n:49, name:"Green Graphic Sweatshirt", cat:"Tops" },
+        { n:50, name:"Dreamy Spider Print T-Shirt", cat:"Round neck" },
+        { n:51, name:"Pink & Beige Sweatpants Set", cat:"Up and down" },
+        { n:52, name:"Grey & Black Sweatpants Set", cat:"Up and down" },
+        { n:53, name:"Black, Brown & Beige Trousers Set", cat:"Up and down" },
+        { n:54, name:"Shorts Set - Grey, Camo, Red & Black", cat:"Up and down" },
+        { n:55, name:"Black Graphic Hoodie", cat:"Tops" },
+        { n:56, name:"Shorts Set - Red, Black, Grey & Camo", cat:"Up and down" },
+        { n:57, name:"Camo Cargo Shorts", cat:"Up and down" },
+        { n:58, name:"Blue Denim Graphic Shorts", cat:"Up and down" },
+        { n:59, name:"Blue Denim Shirt Dress", cat:"Gown" },
+        { n:60, name:"Light Grey Baggy Cargo Pants", cat:"Jeans" },
+        { n:61, name:"Grey Baggy Cargo Pants", cat:"Jeans" },
+        { n:62, name:"Grey Baggy Straight Pants", cat:"Jeans" },
+        { n:63, name:"White Baggy Shorts", cat:"Up and down" },
+        { n:64, name:"White Polo Shirt Set", cat:"Polo" },
+        { n:65, name:"Grey Distressed Baggy Jeans", cat:"Jeans" },
+        { n:66, name:"Colourful Graphic Sweatshirts", cat:"Tops" },
+        { n:67, name:"Light Blue Baggy Distressed Jeans", cat:"Jeans" },
+        { n:68, name:"Light Blue Graphic T-Shirt Set", cat:"Round neck" },
+        { n:69, name:"Light Blue Unleash Graphic T-Shirt", cat:"Round neck" },
+        { n:70, name:"Black & Blue Graphic T-Shirts", cat:"Round neck" },
+        { n:71, name:"Light Blue Graphic Sweatshirt", cat:"Tops" },
+        { n:72, name:"Yellow Graphic Sweatshirts", cat:"Tops" },
+        { n:73, name:"Light Blue USA Graphic Sweatshirt", cat:"Tops" },
+        { n:74, name:"Black Graphic Sweatshirts", cat:"Tops" },
+        { n:75, name:"Blue Graphic Sweatshirts", cat:"Tops" },
+        { n:76, name:"Blue Graphic Sweatshirts", cat:"Tops" },
+        { n:77, name:"Black Graphic Sweatshirts", cat:"Tops" },
+        { n:78, name:"Gold Watch & Bracelet Gift Set", cat:"Jewelry" },
+        { n:79, name:"Grey Distressed Baggy Jeans", cat:"Jeans" },
+        { n:80, name:"Black Baggy Jeans", cat:"Jeans" },
+        { n:81, name:"Grey Baggy Jeans", cat:"Jeans" },
+        { n:82, name:"Light Blue & Red 2-Piece Set", cat:"Up and down" },
+        { n:83, name:"Black Graphic T-Shirts", cat:"Round neck" },
+        { n:84, name:"Black Zip-Up Jackets", cat:"Tops" },
+        { n:85, name:"Black Born Graphic T-Shirts", cat:"Round neck" },
+        { n:86, name:"Black Graphic Sweatshirts", cat:"Tops" },
+        { n:87, name:"Pink Hello Kitty T-Shirt", cat:"Round neck" },
+        { n:88, name:"Purple Minnie Mouse T-Shirt", cat:"Round neck" },
+        { n:89, name:"White Flower Embroidered Baggy Pants", cat:"Jeans" },
+        { n:90, name:"Black & White Striped T-Shirt", cat:"Round neck" },
+        { n:91, name:"Brown 2-Piece Set", cat:"Up and down" },
+        { n:92, name:"Beige 2-Piece Set", cat:"Up and down" },
+        { n:93, name:"White 2-Piece Set", cat:"Up and down" },
+        { n:94, name:"Black 2-Piece Set", cat:"Up and down" },
+        { n:95, name:"Brown 2-Piece Set", cat:"Up and down" },
+        { n:96, name:"Vandelay 39 Up and Down", cat:"Up and down" },
+        { n:97, name:"Beige 2-Piece Set", cat:"Up and down" },
+        { n:98, name:"Floral Long Gowns", cat:"Gown" },
+        { n:99, name:"Brown 2-Piece Set", cat:"Up and down" },
+        { n:100, name:"Keyhole Draped Gown", cat:"Gown" }
+        ];
+
+        // Load new cloths wey owner add for admin page
+        var customProducts = [];
+        try{ customProducts = JSON.parse(localStorage.getItem("ola_custom_products") || "[]"); }catch(e){ customProducts = []; }
+        var allProducts = products.concat(customProducts);
+
+        var shopGrid = document.getElementById("shopGrid");
+        var searchInput = document.getElementById("searchInput");
+        var countText = document.getElementById("countText");
+        var noResult = document.getElementById("noResult");
+        var currentCat = "All";
+
+        function show(list){
+            shopGrid.innerHTML = "";
+            noResult.style.display = list.length === 0 ? "block" : "none";
+            countText.textContent = "Showing " + list.length + " products";
+            list.forEach(function(p){
+                var image = p.image || ("image/whatsapp (" + p.n + ").jpeg");
+                var div = document.createElement("div");
+                div.className = "product";
+                div.innerHTML =
+                '<img class="imm" src="' + image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'image/whatsapp (1).jpeg\';">' +
+                '<p class="brand">' + p.name + '</p>' +
+                '<span class="cat-tag">' + p.cat + '</span>' +
+                '<button class="shop-buttim" data-product="' + p.name + '">SHOP NOW</button>';
+                shopGrid.appendChild(div);
+            });
+            // SHOP NOW -> order.html with ONLY product name, no image
+            document.querySelectorAll(".shop-buttim").forEach(function(btn){
+                btn.addEventListener("click", function(){
+                    window.location.href = "order.html?product=" + encodeURIComponent(btn.getAttribute("data-product"));
+                });
+            });
+        }
+
+        function filter(){
+            var q = searchInput.value.toLowerCase().trim();
+            var filtered = allProducts.filter(function(p){
+                var matchSearch = !q || p.name.toLowerCase().includes(q) || String(p.n) === q;
+                var matchCat = currentCat === "All" || p.cat === currentCat;
+                return matchSearch && matchCat;
+            });
+            show(filtered);
+        }
+
+        document.getElementById("searchBtn").addEventListener("click", filter);
+        document.getElementById("clearBtn").addEventListener("click", function(){ searchInput.value=""; currentCat="All"; document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active")); document.querySelector(".cat-btn[data-cat='All']").classList.add("active"); show(allProducts); });
+        searchInput.addEventListener("keyup", function(e){ if(e.key==="Enter") filter(); else filter(); });
+
+        document.querySelectorAll(".cat-btn").forEach(function(btn){
+            btn.addEventListener("click", function(){
+                document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                currentCat = btn.getAttribute("data-cat");
+                filter();
+            });
+        });
+
+        show(allProducts);
+    </script>
+</body>
+</html>

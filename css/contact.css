@@ -1,0 +1,150 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    background-color: #111111;
+    font-family: Arial, sans-serif;
+    color: white;
+    padding-top: 100px;
+}
+
+/* HEADER - DESKTOP */
+.header{
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 40px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 100;
+}
+
+.h1{
+    font-size: 22px;
+    line-height: 1.2;
+}
+.span-head{ color: #F6782F; }
+
+.hamburger{
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+}
+.hamburger span{
+    width: 28px;
+    height: 3px;
+    background: white;
+    border-radius: 5px;
+}
+
+.nav{
+    display: flex;
+    gap: 30px;
+}
+.nav a{
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    text-decoration: none;
+    padding-bottom: 6px;
+}
+.nav a:hover{ color: #F6782F; }
+.nav .a4{
+    color: #F6782F;
+    border-bottom: 3px solid #F6782F;
+}
+
+/* MAIN */
+.main{ padding: 20px; }
+.h{
+    margin-left: 60px;
+    margin-bottom: 20px;
+    font-size: 32px;
+}
+.br{ color: #F6782F; }
+
+.dv-container{
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.vid{
+    width: 100%;
+    max-width: 550px;
+    height: auto;
+    border-radius: 15px;
+    display: block;
+    margin: 0 auto 25px auto;
+}
+
+.cards{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.div{
+    background-color: #F6782F;
+    border-radius: 20px;
+    padding: 20px 15px;
+    text-align: center;
+    height: 100%;
+    transition: transform 0.2s;
+}
+.div:hover{ transform: scale(1.03); }
+.newim{
+    width: 120px;
+    max-width: 100%;
+}
+.div h3{ margin: 10px 0 5px 0; }
+.div p{ font-size: 14px; line-height: 1.4; }
+
+.aaa{ text-decoration: none; color: white; }
+.h3{
+    text-align: center;
+    margin-top: 30px;
+}
+
+/* TABLET */
+@media (max-width: 900px){
+    .cards{ grid-template-columns: repeat(2, 1fr); }
+    .h{ margin-left: 20px; }
+}
+
+/* MOBILE */
+@media (max-width: 600px){
+    body{ padding-top: 85px; }
+    .header{ padding: 12px 15px; }
+    .h1{ font-size: 16px; }
+
+    .hamburger{ display: flex; }
+
+    .nav{
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #000;
+        flex-direction: column;
+        gap: 0;
+        padding: 10px 0;
+    }
+    .nav.show{ display: flex; }
+    .nav a{
+        padding: 14px 20px;
+        border-bottom: 1px solid #222;
+    }
+    .nav .a4{ border-bottom: 1px solid #222; }
+
+    .h{ margin-left: 5px; font-size: 24px; text-align: center; }
+    .cards{ grid-template-columns: 1fr; }
+    .newim{ width: 100px; }
+}

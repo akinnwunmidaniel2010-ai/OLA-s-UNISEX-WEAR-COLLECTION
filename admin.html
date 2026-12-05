@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/admin.css">
+    <title>Admin - Add New Cloth - OLA's</title>
+</head>
+<body>
+    <header class="header">
+        <h1 class="h1">OLA's UNISEX <br><span class="span-head">ADMIN PAGE</span></h1>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="admin.html" class="active">Admin</a>
+        </nav>
+    </header>
+
+    <h1 class="admin-title">ADD <span>NEW CLOTH</span></h1>
+    <p class="admin-sub">Only owner have the access to this page. Add cloth, and it will show in the Shop immediately.</p>
+
+    <div class="admin-box">
+        <div class="admin-form">
+            <label>Cloth Name</label>
+            <input type="text" id="newName" placeholder="e.g Pink Crop Top">
+
+            <label>Category</label>
+            <select id="newCat">
+                <option value="Jeans">Jeans</option>
+                <option value="Gown">Gown</option>
+                <option value="Tops">Tops</option>
+                <option value="Round neck">Round neck</option>
+                <option value="Polo">Polo</option>
+                <option value="Up and down">Up and down</option>
+                <option value="Skirt">Skirt</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Slippers">Slippers</option>
+                <option value="Wristbands">Wristbands</option>
+                <option value="Wristwatch">Wristwatch</option>
+                <option value="Bracelet">Bracelet</option>
+                <option value="Jewelry">Jewelry</option>
+            </select>
+
+            <label>Cloth Picture</label>
+            <input type="file" id="newImage" accept="image/*">
+            <img id="previewNewImg" style="display:none;">
+
+            <button id="addBtn">ADD TO SHOP</button>
+            <p id="msg" style="display:none;">Added! Go to Shop page and check.</p>
+        </div>
+
+        <div class="admin-list">
+            <h3>Cloths Wey You Don Add</h3>
+            <p class="small">If you delete one here, it will be deleted from shop as well.</p>
+            <div id="customList"></div>
+            <button id="clearAllBtn" class="danger">Delete All New Items</button>
+            <br><br>
+            <a href="shop.html" style="color:#F6782F; font-weight:bold;">← Back to Shop</a>
+        </div>
+    </div>
+
+    <script>
+        // ===== PROTECT ADMIN PAGE =====
+        var ADMIN_PASSWORD = "Ola12345678";
+
+        if(sessionStorage.getItem("ola_admin") !== "yes"){
+          var check = prompt("Enter Admin Password:");
+          if(check !== ADMIN_PASSWORD){
+            alert("Wrong password!");
+            window.location.href = "shop.html";
+            throw new Error("Wrong password");
+          } else {
+            sessionStorage.setItem("ola_admin", "yes");
+          }
+        }
+
+        // ===== WHERE NEW CLOTHS GO SAVE =====
+        function getCustom(){
+          try{ return JSON.parse(localStorage.getItem("ola_custom_products") || "[]"); }
+          catch(e){ return []; }
+        }
+        function saveCustom(list){
+          localStorage.setItem("ola_custom_products", JSON.stringify(list));
+        }
+
+        var newName = document.getElementById("newName");
+        var newCat = document.getElementById("newCat");
+        var newImage = document.getElementById("newImage");
+        var previewNewImg = document.getElementById("previewNewImg");
+        var msg = document.getElementById("msg");
+        var customList = document.getElementById("customList");
+
+        var tempImageData = "";
+
+        // ===== NEW CODE: COMPRESS PICTURE BEFORE SAVE =====
+        // This make picture small, so SHOP NOW no go give 431 error again
+        newImage.addEventListener("change", function(){
+          var file = newImage.files[0];
+          if(!file) return;
+          var reader = new FileReader();
+          reader.onload = function(e){
+            var img = new Image();
+            img.onload = function(){
+              var canvas = document.createElement("canvas");
+              var max = 800;
+              var w = img.width, h = img.height;
+              if(w > max){ h = h * max / w; w = max; }
+              if(h > max){ w = w * max / h; h = max; }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              tempImageData = canvas.toDataURL("image/jpeg", 0.7);
+              previewNewImg.src = tempImageData;
+              previewNewImg.style.display = "block";
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        function showCustomList(){
+          var list = getCustom();
+          customList.innerHTML = "";
+          if(list.length === 0){
+            customList.innerHTML = "<p style='color:#ccc;font-size:13px'>No new cloth yet.</p>";
+            return;
+          }
+          list.forEach(function(p, index){
+            var div = document.createElement("div");
+            div.className = "custom-item";
+            div.innerHTML = '<img src="'+p.image+'"><b>'+p.name+'<br><span style="color:#F6782F">'+p.cat+'</span></b><button data-index="'+index+'">Delete</button>';
+            customList.appendChild(div);
+          });
+          customList.querySelectorAll("button").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var list2 = getCustom();
+              list2.splice(parseInt(btn.getAttribute("data-index")), 1);
+              saveCustom(list2);
+              showCustomList();
+            });
+          });
+        }
+
+        document.getElementById("addBtn").addEventListener("click", function(){
+          var name = newName.value.trim();
+          var cat = newCat.value;
+          if(!name){ alert("Please type cloth name"); return; }
+          if(!tempImageData){ alert("Please choose picture"); return; }
+
+          var list = getCustom();
+          list.push({
+            n: 1000 + list.length + 1,
+            name: name,
+            cat: cat,
+            image: tempImageData,
+            isCustom: true
+          });
+          saveCustom(list);
+
+          msg.style.display = "block";
+          newName.value = "";
+          newImage.value = "";
+          tempImageData = "";
+          previewNewImg.style.display = "none";
+          showCustomList();
+          setTimeout(function(){ msg.style.display = "none"; }, 3000);
+        });
+
+        document.getElementById("clearAllBtn").addEventListener("click", function(){
+          if(confirm("Delete all new cloths?")){
+            saveCustom([]);
+            showCustomList();
+          }
+        });
+
+        showCustomList();
+    </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/order.css">
+    <link rel="icon" type="png" href="icon/logo.png">
+    <title>Order Your Wear - OLA's UNISEX WEARS</title>
+</head>
+<body>
+    <header class="header">
+        <h1 class="h1">OLA's UNISEX <br><span class="span-head">WEARS COLLECTION</span></h1>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <section class="order-section">
+        <h1 class="order-title">ORDER <span>YOUR WEAR</span></h1>
+        <p class="order-sub">Fill the form, we go send your order go our Gmail.</p>
+
+        <div class="order-box">
+            <form id="myForm" class="order-form" action="https://formsubmit.co/olasunisexwearcollection@gmail.com" method="POST">
+                <input type="hidden" name="_subject" value="New Order - OLA's Unisex Wears">
+                <input type="hidden" name="_template" value="table">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="Product_Picture_Link" id="productPictureLink" value="">
+
+                <label>Full Name</label>
+                <input type="text" name="Full_Name" placeholder="e.g Chidi Okafor" required>
+
+                <label>WhatsApp Number</label>
+                <input type="tel" name="WhatsApp_Number" placeholder="08088352029" maxlength="11">
+
+                <label>Select Product</label>
+                <select name="Product" id="productSelect" required>
+                    <option value="">-- Choose Cloth --</option>
+                </select>
+
+                <label>Size</label>
+                <div class="size-row">
+                    <label><input type="radio" name="Size" value="S"> S</label>
+                    <label><input type="radio" name="Size" value="M" checked> M</label>
+                    <label><input type="radio" name="Size" value="L"> L</label>
+                    <label><input type="radio" name="Size" value="XL"> XL</label>
+                    <label><input type="radio" name="Size" value="XXL"> XXL</label>
+                </div>
+
+                <label>Colour</label>
+                <input type="text" name="Colour" placeholder="e.g Black / White" required>
+
+                <label>Quantity</label>
+                <input type="number" name="Quantity" value="1" min="1" required>
+
+                <label>Delivery Address</label>
+                <textarea name="Delivery_Address" placeholder="Your full address for delivery" required></textarea>
+
+                <button type="submit" class="order-btn">SEND ORDER</button>
+            </form>
+
+            <div class="preview-box">
+                <p class="preview-title">PRODUCT PREVIEW</p>
+                <img id="previewImg" src="" alt="" style="display:none;">
+                <h3 id="previewName">No Product Selected Yet</h3>
+                <p class="preview-note" id="previewNote">Pick a cloth, and it will show here.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+      document.getElementById("myForm").addEventListener("submit", function(e) {
+                e.preventDefault();
+
+                const form = this; // save form here
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                }).then(() => {
+                    alert("Thanks, Your booking service have been submitted, we will get to you as soon as possible!");
+                    form.reset();
+                    alert(`We get back to you as soon as will receive your order,and contact you through the number you input.`);
+                }).catch(() => {
+                    alert("Network error, try again!");
+                });
+            });
+        // Same 100 products, so order preview go match shop
+        var productData = [
+        { n:1, name:"Brown Keyhole Draped Gown" },{ n:2, name:"Shimmer Shirt & Shorts Set - Green & Pink" },
+        { n:3, name:"Striped Henley T-Shirt" },{ n:4, name:"Striped Henley T-Shirt" },
+        { n:5, name:"Grey Graffiti Air Force Sneakers" },{ n:6, name:"Black Naked Wolfe Chunky Sneakers" },
+        { n:7, name:"White & Light Blue Nike Air Max Sneakers" },{ n:8, name:"Black 88 Zip-Up Hoodie" },
+        { n:9, name:"Dark Green 88 Zip-Up Hoodie" },{ n:10, name:"88 Varsity Zip-Up Hoodie" },
+        { n:11, name:"Off-White 88 Zip-Up Hoodie" },{ n:12, name:"White I'm Not Who You Think Zip-Up Hoodie" },
+        { n:13, name:"Brown Camo Baggy Cargo Pants" },{ n:14, name:"Brown I'm Not Who You Think Zip-Up Hoodie" },
+        { n:15, name:"Flame Patch Baggy Jeans" },{ n:16, name:"Light Blue Baggy Oval Logo Jeans" },
+        { n:17, name:"Light Blue Baggy Bleached Stripe Jeans" },{ n:18, name:"Light Blue Baggy Cross Cargo Jeans" },
+        { n:19, name:"Light Blue Baggy Wavy Seam Jeans" },{ n:20, name:"Black Baggy Star Print Jeans" },
+        { n:21, name:"Black Washed Baggy Patchwork Jeans" },{ n:22, name:"Vintage Wash Baggy Side-Stripe Jeans" },
+        { n:23, name:"Black Nope Not Today Girl Graphic T-Shirt" },{ n:24, name:"Multicolour Geometric Shirt & Purple Trousers Set" },
+        { n:25, name:"Black Girl Power Queen Graphic T-Shirt" },{ n:26, name:"White Praying Hands Shirt & Trousers Set" },
+        { n:27, name:"Black & White Vertical Striped Shirt & Trousers Set" },{ n:28, name:"Orange, Black & White Striped Shirt & Trousers Set" },
+        { n:29, name:"Purple Baggy Cargo Jeans" },{ n:30, name:"Light Blue Baggy Side-Zip Jeans" },
+        { n:31, name:"Dark Wash Baggy Side-Stripe Jeans" },{ n:32, name:"Vintage Wash Baggy Gold Embroidered Jeans" },
+        { n:33, name:"Black Baggy Logo Belt Jeans" },{ n:34, name:"Light Blue Baggy Camo Cargo Jeans" },
+        { n:35, name:"White Baggy Flower Embroidered Jeans" },{ n:36, name:"Black Leather Multi-Layer Bracelet Set" },
+        { n:37, name:"Braided Leather Chain Bracelet" },{ n:38, name:"Black Leather Double-Layer Bracelet" },
+        { n:39, name:"Braided Leather Bracelet" },{ n:40, name:"Black Leather Bracelet Set - Gold Tip" },
+        { n:41, name:"Black Leather Bracelet - Gold Clasp" },{ n:42, name:"Black & Gold Leather Bracelet" },
+        { n:43, name:"Black & Gold Beaded Bracelet Set" },{ n:44, name:"Black Leather Bracelet - Gold & Silver Tip" },
+        { n:45, name:"Black Baggy Cargo Pants" },{ n:46, name:"Grey & Pink Baggy Cargo Jeans" },
+        { n:47, name:"White Oversized Shirt" },{ n:48, name:"Luxury Watch Set" },
+        { n:49, name:"Green Graphic Sweatshirt" },{ n:50, name:"Dreamy Spider Print T-Shirt" },
+        { n:51, name:"Pink & Beige Sweatpants Set" },{ n:52, name:"Grey & Black Sweatpants Set" },
+        { n:53, name:"Black, Brown & Beige Trousers Set" },{ n:54, name:"Shorts Set - Grey, Camo, Red & Black" },
+        { n:55, name:"Black Graphic Hoodie" },{ n:56, name:"Shorts Set - Red, Black, Grey & Camo" },
+        { n:57, name:"Camo Cargo Shorts" },{ n:58, name:"Blue Denim Graphic Shorts" },
+        { n:59, name:"Blue Denim Shirt Dress" },{ n:60, name:"Light Grey Baggy Cargo Pants" },
+        { n:61, name:"Grey Baggy Cargo Pants" },{ n:62, name:"Grey Baggy Straight Pants" },
+        { n:63, name:"White Baggy Shorts" },{ n:64, name:"White Polo Shirt Set" },
+        { n:65, name:"Grey Distressed Baggy Jeans" },{ n:66, name:"Colourful Graphic Sweatshirts" },
+        { n:67, name:"Light Blue Baggy Distressed Jeans" },{ n:68, name:"Light Blue Graphic T-Shirt Set" },
+        { n:69, name:"Light Blue Unleash Graphic T-Shirt" },{ n:70, name:"Black & Blue Graphic T-Shirts" },
+        { n:71, name:"Light Blue Graphic Sweatshirt" },{ n:72, name:"Yellow Graphic Sweatshirts" },
+        { n:73, name:"Light Blue USA Graphic Sweatshirt" },{ n:74, name:"Black Graphic Sweatshirts" },
+        { n:75, name:"Blue Graphic Sweatshirts" },{ n:76, name:"Blue Graphic Sweatshirts" },
+        { n:77, name:"Black Graphic Sweatshirts" },{ n:78, name:"Gold Watch & Bracelet Gift Set" },
+        { n:79, name:"Grey Distressed Baggy Jeans" },{ n:80, name:"Black Baggy Jeans" },
+        { n:81, name:"Grey Baggy Jeans" },{ n:82, name:"Light Blue & Red 2-Piece Set" },
+        { n:83, name:"Black Graphic T-Shirts" },{ n:84, name:"Black Zip-Up Jackets" },
+        { n:85, name:"Black Born Graphic T-Shirts" },{ n:86, name:"Black Graphic Sweatshirts" },
+        { n:87, name:"Pink Hello Kitty T-Shirt" },{ n:88, name:"Purple Minnie Mouse T-Shirt" },
+        { n:89, name:"White Flower Embroidered Baggy Pants" },{ n:90, name:"Black & White Striped T-Shirt" },
+        { n:91, name:"Brown 2-Piece Set" },{ n:92, name:"Beige 2-Piece Set" },
+        { n:93, name:"White 2-Piece Set" },{ n:94, name:"Black 2-Piece Set" },
+        { n:95, name:"Brown 2-Piece Set" },{ n:96, name:"Vandelay 39 Up and Down" },
+        { n:97, name:"Beige 2-Piece Set" },{ n:98, name:"Floral Long Gowns" },
+        { n:99, name:"Brown 2-Piece Set" },{ n:100, name:"Keyhole Draped Gown" }
+        ];
+
+        // ===== NEW: Load new cloths wey owner add for admin =====
+        var customOrder = [];
+        try{ customOrder = JSON.parse(localStorage.getItem("ola_custom_products") || "[]"); }catch(e){ customOrder = []; }
+        var allOrderProducts = productData.concat(customOrder);
+
+        var productSelect = document.getElementById("productSelect");
+        var previewImg = document.getElementById("previewImg");
+        var previewName = document.getElementById("previewName");
+        var previewNote = document.getElementById("previewNote");
+        var pictureLinkInput = document.getElementById("productPictureLink");
+
+        // Fill select with 100 + new ones
+        allOrderProducts.forEach(function(p){
+          var opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = p.name;
+          productSelect.appendChild(opt);
+        });
+
+        // ===== NEW: Find picture by NAME, no need for ?image= in link =====
+        function getImageForProduct(name){
+          // 1. Check new cloths from admin first
+          for(var i=0;i<customOrder.length;i++){
+            if(customOrder[i].name === name){
+              return customOrder[i].image;
+            }
+          }
+          // 2. Check old 100 cloths
+          for(var j=0;j<productData.length;j++){
+            if(productData[j].name === name){
+              return "image/whatsapp (" + productData[j].n + ").jpeg";
+            }
+          }
+          return "";
+        }
+
+        function updatePreview(){
+          var selected = productSelect.value;
+          var image = getImageForProduct(selected);
+
+          if(!selected || !image){
+            previewImg.style.display = "none";
+            previewName.textContent = "No Product Selected Yet";
+            previewNote.textContent = "Pick a cloth for left side, e go show here.";
+            pictureLinkInput.value = "";
+            return;
+          }
+          previewImg.style.display = "block";
+          previewImg.src = image;
+          previewName.textContent = selected;
+          previewNote.textContent = "This picture will be sent with your order.";
+          // Send only name to Gmail, no big picture data
+          pictureLinkInput.value = selected;
+        }
+
+        productSelect.addEventListener("change", updatePreview);
+
+        // Come from Home / Shop: order.html?product=... ONLY, no &image=
+        var params = new URLSearchParams(window.location.search);
+        var comingProduct = params.get("product");
+        if(comingProduct){
+          // Find option wey match name
+          for(var i=0;i<productSelect.options.length;i++){
+            if(productSelect.options[i].value === comingProduct){
+              productSelect.selectedIndex = i;
+              break;
+            }
+          }
+          // If product no dey for select (e.g new cloth but browser clear), still show am
+          if(productSelect.value !== comingProduct){
+            var opt2 = document.createElement("option");
+            opt2.value = comingProduct;
+            opt2.textContent = comingProduct;
+            productSelect.appendChild(opt2);
+            productSelect.value = comingProduct;
+          }
+        }
+        updatePreview();
+    </script>
+</body>
+</html>
