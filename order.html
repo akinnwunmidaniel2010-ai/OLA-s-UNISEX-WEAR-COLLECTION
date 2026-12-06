@@ -177,23 +177,23 @@
           productSelect.appendChild(opt);
         });
 
-        // Come from Home / Shop: order.html?product=...&image=...
+        // Come from Home / Shop: order.html?product=...
         var params = new URLSearchParams(window.location.search);
         var comingProduct = params.get("product");
         var comingImage = params.get("image") || "";
 
         function getImageForProduct(name){
-          // 1. If home/shop send picture, use am first
-          if(comingImage && name === comingProduct){
-            return comingImage;
-          }
-          // 2. Check new cloths from admin first
+          // 1. Check new cloths from admin FIRST - no use long link again
           for(var i=0;i<customOrder.length;i++){
             if(customOrder[i].name === name){
               return customOrder[i].image;
             }
           }
-          // 3. Check old 100 cloths - no image/ folder again
+          // 2. If home/shop send picture, use am ONLY if e no be long data: picture
+          if(comingImage && name === comingProduct && comingImage.indexOf("data:") !== 0){
+            return comingImage;
+          }
+          // 3. Check old 100 cloths
           for(var j=0;j<productData.length;j++){
             if(productData[j].name === name){
               return "whatsapp (" + productData[j].n + ").jpeg";
@@ -217,8 +217,10 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          // FIX 404 - RESET TO YOUR REAL INDEX PAGE FOLDER
-          if(image.indexOf("http") === 0 || image.indexOf("data:") === 0){
+          // OPTION 1 - FIX FOR NEW CLOTHS: data: picture no fit go Gmail
+          if(image.indexOf("data:") === 0){
+            pictureLinkInput.value = "CUSTOM PRODUCT - Picture not on GitHub yet. Name: " + selected + " - Ask customer on WhatsApp for picture";
+          } else if(image.indexOf("http") === 0){
             pictureLinkInput.value = image;
           } else {
             var SITE_BASE = "https://akinnwunmidaniel2010-ai.github.io/OLA-s-UNISEX-WEAR-COLLECTION/";

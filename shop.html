@@ -190,15 +190,16 @@
                 '<img class="imm" src="' + image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'whatsapp (1).jpeg\';">' +
                 '<p class="brand">' + p.name + '</p>' +
                 '<span class="cat-tag">' + p.cat + '</span>' +
-                '<button class="shop-buttim" data-product="' + p.name + '" data-image="' + image + '">SHOP NOW</button>';
+                // FIX URI TOO LONG: No put picture inside button again, only product name
+                '<button class="shop-buttim" data-product="' + p.name + '">SHOP NOW</button>';
                 shopGrid.appendChild(div);
             });
-            // SHOP NOW -> order.html with product name + image, same as home
+            // SHOP NOW -> order.html with product name ONLY, same as home
             document.querySelectorAll(".shop-buttim").forEach(function(btn){
                 btn.addEventListener("click", function(){
                     var product = btn.getAttribute("data-product");
-                    var image = btn.getAttribute("data-image") || "";
-                    window.location.href = "order.html?product=" + encodeURIComponent(product) + "&image=" + encodeURIComponent(image);
+                    // FIX: No send image for link, order page go load am from localStorage by name
+                    window.location.href = "order.html?product=" + encodeURIComponent(product);
                 });
             });
         }
