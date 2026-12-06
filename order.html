@@ -217,12 +217,12 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          // FIX 404 - SEND FULL CORRECT PICTURE LINK WITH REPO FOLDER
+          // FIX 404 - RESET TO YOUR REAL INDEX PAGE FOLDER
           if(image.indexOf("http") === 0 || image.indexOf("data:") === 0){
             pictureLinkInput.value = image;
           } else {
-            var baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
-            pictureLinkInput.value = baseUrl + encodeURI(image);
+            var SITE_BASE = "https://akinnwunmidaniel2010-ai.github.io/OLA-s-UNISEX-WEAR-COLLECTION/";
+            pictureLinkInput.value = SITE_BASE + encodeURIComponent(image);
           }
         }
 
