@@ -217,11 +217,12 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          // FIX 2 - SEND FULL PICTURE LINK TO GMAIL, NO BE JUST NAME
+          // FIX 404 - SEND FULL CORRECT PICTURE LINK WITH REPO FOLDER
           if(image.indexOf("http") === 0 || image.indexOf("data:") === 0){
             pictureLinkInput.value = image;
           } else {
-            pictureLinkInput.value = window.location.origin + "/" + encodeURI(image);
+            var baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+            pictureLinkInput.value = baseUrl + encodeURI(image);
           }
         }
 
