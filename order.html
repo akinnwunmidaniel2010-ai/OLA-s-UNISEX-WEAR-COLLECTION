@@ -76,12 +76,21 @@
 
           const form = this;
           const formData = new FormData(form);
+          const sendBtn = form.querySelector(".order-btn");
+
+          // FIX 1 - SHOW LOADING
+          sendBtn.disabled = true;
+          sendBtn.textContent = "Sending Order... Please wait...";
 
           fetch("https://formsubmit.co/ajax/olasunisexwearcollection@gmail.com", {
               method: "POST",
               body: formData,
               headers: { 'Accept': 'application/json' }
           }).then(function(response) {
+              // BACK TO NORMAL
+              sendBtn.disabled = false;
+              sendBtn.textContent = "SEND ORDER";
+
               if(response.ok){
                   alert("Thanks, Your order have been submitted, we will get to you as soon as possible!");
                   form.reset();
@@ -90,6 +99,8 @@
                   alert("FormSubmit never activate yet. Go Gmail and click Activate email from FormSubmit, then try again.");
               }
           }).catch(function() {
+              sendBtn.disabled = false;
+              sendBtn.textContent = "SEND ORDER";
               alert("Network error, try again!");
           });
       });
@@ -206,7 +217,12 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          pictureLinkInput.value = selected;
+          // FIX 2 - SEND FULL PICTURE LINK TO GMAIL, NO BE JUST NAME
+          if(image.indexOf("http") === 0 || image.indexOf("data:") === 0){
+            pictureLinkInput.value = image;
+          } else {
+            pictureLinkInput.value = window.location.origin + "/" + encodeURI(image);
+          }
         }
 
         productSelect.addEventListener("change", function(){
