@@ -74,7 +74,7 @@
       document.getElementById("myForm").addEventListener("submit", function(e) {
                 e.preventDefault();
 
-                const form = this; // save form here
+                const form = this;
                 const formData = new FormData(form);
 
                 fetch(form.action, {
@@ -162,18 +162,26 @@
           productSelect.appendChild(opt);
         });
 
-        // ===== NEW: Find picture by NAME, no need for ?image= in link =====
+        // Come from Home / Shop: order.html?product=...&image=...
+        var params = new URLSearchParams(window.location.search);
+        var comingProduct = params.get("product");
+        var comingImage = params.get("image") || "";
+
         function getImageForProduct(name){
-          // 1. Check new cloths from admin first
+          // 1. If home/shop send picture, use am first
+          if(comingImage && name === comingProduct){
+            return comingImage;
+          }
+          // 2. Check new cloths from admin first
           for(var i=0;i<customOrder.length;i++){
             if(customOrder[i].name === name){
               return customOrder[i].image;
             }
           }
-          // 2. Check old 100 cloths
+          // 3. Check old 100 cloths - no image/ folder again
           for(var j=0;j<productData.length;j++){
             if(productData[j].name === name){
-              return "image/whatsapp (" + productData[j].n + ").jpeg";
+              return "whatsapp (" + productData[j].n + ").jpeg";
             }
           }
           return "";
@@ -194,24 +202,22 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          // Send only name to Gmail, no big picture data
           pictureLinkInput.value = selected;
         }
 
-        productSelect.addEventListener("change", updatePreview);
+        productSelect.addEventListener("change", function(){
+          // If user change select manually, no use old comingImage again
+          comingImage = "";
+          updatePreview();
+        });
 
-        // Come from Home / Shop: order.html?product=... ONLY, no &image=
-        var params = new URLSearchParams(window.location.search);
-        var comingProduct = params.get("product");
         if(comingProduct){
-          // Find option wey match name
           for(var i=0;i<productSelect.options.length;i++){
             if(productSelect.options[i].value === comingProduct){
               productSelect.selectedIndex = i;
               break;
             }
           }
-          // If product no dey for select (e.g new cloth but browser clear), still show am
           if(productSelect.value !== comingProduct){
             var opt2 = document.createElement("option");
             opt2.value = comingProduct;

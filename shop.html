@@ -183,20 +183,22 @@
             noResult.style.display = list.length === 0 ? "block" : "none";
             countText.textContent = "Showing " + list.length + " products";
             list.forEach(function(p){
-                var image = p.image || ("image/whatsapp (" + p.n + ").jpeg");
+                var image = p.image || ("whatsapp (" + p.n + ").jpeg");
                 var div = document.createElement("div");
                 div.className = "product";
                 div.innerHTML =
-                '<img class="imm" src="' + image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'image/whatsapp (1).jpeg\';">' +
+                '<img class="imm" src="' + image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'whatsapp (1).jpeg\';">' +
                 '<p class="brand">' + p.name + '</p>' +
                 '<span class="cat-tag">' + p.cat + '</span>' +
-                '<button class="shop-buttim" data-product="' + p.name + '">SHOP NOW</button>';
+                '<button class="shop-buttim" data-product="' + p.name + '" data-image="' + image + '">SHOP NOW</button>';
                 shopGrid.appendChild(div);
             });
-            // SHOP NOW -> order.html with ONLY product name, no image
+            // SHOP NOW -> order.html with product name + image, same as home
             document.querySelectorAll(".shop-buttim").forEach(function(btn){
                 btn.addEventListener("click", function(){
-                    window.location.href = "order.html?product=" + encodeURIComponent(btn.getAttribute("data-product"));
+                    var product = btn.getAttribute("data-product");
+                    var image = btn.getAttribute("data-image") || "";
+                    window.location.href = "order.html?product=" + encodeURIComponent(product) + "&image=" + encodeURIComponent(image);
                 });
             });
         }
