@@ -23,12 +23,7 @@
         <p class="order-sub">Fill the form, we go send your order go our Gmail.</p>
 
         <div class="order-box">
-            <form id="myForm" class="order-form" action="https://formsubmit.co/olasunisexwearcollection@gmail.com" method="POST">
-                <input type="hidden" name="_subject" value="New Order - OLA's Unisex Wears">
-                <input type="hidden" name="_template" value="table">
-                <input type="hidden" name="_captcha" value="false">
-                <input type="hidden" name="Product_Picture_Link" id="productPictureLink" value="">
-
+            <form id="myForm" class="order-form">
                 <label>Full Name</label>
                 <input type="text" name="Full_Name" placeholder="e.g Chidi Okafor" required>
 
@@ -71,27 +66,26 @@
     </section>
 
     <script>
-      // NEW: Gmail first, if Gmail fail -> WhatsApp with picture link
-      document.getElementById("myForm").addEventListener("submit", function(e) {
+      // ===== TRIPLE: Web3Forms -> FormSubmit -> WhatsApp =====
+      var WEB3_KEY = "5136897b-0e92-498b-8c82-a13f065776ea";
+
+      document.getElementById("myForm").addEventListener("submit", async function(e) {
           e.preventDefault();
           var form = this;
           var sendBtn = form.querySelector(".order-btn");
-          var formData = new FormData(form);
-
           sendBtn.disabled = true;
           sendBtn.textContent = "Sending Order... Please wait...";
 
-          // Function to send to WhatsApp as backup
-          function sendToWhatsApp(){
-              var name = form.querySelector('[name="Full_Name"]').value;
-              var waNum = form.querySelector('[name="WhatsApp_Number"]').value;
-              var product = form.querySelector('[name="Product"]').value;
-              var size = form.querySelector('[name="Size"]:checked') ? form.querySelector('[name="Size"]:checked').value : "";
-              var colour = form.querySelector('[name="Colour"]').value;
-              var qty = form.querySelector('[name="Quantity"]').value;
-              var address = form.querySelector('[name="Delivery_Address"]').value;
-              var picLink = document.getElementById("productPictureLink").value;
+          var name = form.querySelector('[name="Full_Name"]').value;
+          var waNum = form.querySelector('[name="WhatsApp_Number"]').value;
+          var product = form.querySelector('[name="Product"]').value;
+          var size = form.querySelector('[name="Size"]:checked') ? form.querySelector('[name="Size"]:checked').value : "";
+          var colour = form.querySelector('[name="Colour"]').value;
+          var qty = form.querySelector('[name="Quantity"]').value;
+          var address = form.querySelector('[name="Delivery_Address"]').value;
+          var picLink = document.getElementById("productPictureLink") ? document.getElementById("productPictureLink").value : "";
 
+          function sendToWhatsApp(){
               var msg = "NEW ORDER - OLA'S UNISEX WEARS%0A%0A"
                 + "Full Name: " + encodeURIComponent(name) + "%0A"
                 + "WhatsApp Number: " + encodeURIComponent(waNum) + "%0A"
@@ -101,43 +95,78 @@
                 + "Quantity: " + encodeURIComponent(qty) + "%0A"
                 + "Delivery Address: " + encodeURIComponent(address) + "%0A"
                 + "Product Picture Link: " + encodeURIComponent(picLink);
-
-              // Your shop WhatsApp - 08088352029 = 2348088352029
               window.open("https://wa.me/2348088352029?text=" + msg, "_blank");
-
               sendBtn.disabled = false;
               sendBtn.textContent = "SEND ORDER";
-              alert("Gmail dey down now, so we don carry your order go WhatsApp. Just press SEND for WhatsApp to complete am.");
+              alert("Gmail services dey down now, so we don carry your order go WhatsApp. Just press SEND for WhatsApp to complete am.");
               form.reset();
           }
 
-          // Try Gmail first - with 8 seconds timeout
-          var controller = new AbortController();
-          var timeout = setTimeout(function(){ controller.abort(); }, 8000);
-
-          fetch("https://formsubmit.co/ajax/olasunisexwearcollection@gmail.com", {
-              method: "POST",
-              body: formData,
-              headers: { 'Accept': 'application/json' },
-              signal: controller.signal
-          }).then(function(response) {
-              clearTimeout(timeout);
+          function successGmail(){
               sendBtn.disabled = false;
               sendBtn.textContent = "SEND ORDER";
-              if(response.ok){
-                  alert("Thanks, Your order have been submitted, we will get to you as soon as possible!");
-                  form.reset();
-              } else {
-                  // Gmail / FormSubmit reject am -> go WhatsApp
+              alert("Thanks, Your order have been submitted, we will get to you as soon as possible!");
+              form.reset();
+          }
+
+          // 1ST TRY: Web3Forms
+          try {
+              var w3Res = await fetch("https://api.web3forms.com/submit", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                  body: JSON.stringify({
+                      access_key: WEB3_KEY,
+                      subject: "New Order - OLA's Unisex Wears",
+                      from_name: "OLA's Website",
+                      Full_Name: name,
+                      WhatsApp_Number: waNum,
+                      Product: product,
+                      Size: size,
+                      Colour: colour,
+                      Quantity: qty,
+                      Delivery_Address: address,
+                      Product_Picture_Link: picLink
+                  })
+              });
+              var w3Data = await w3Res.json();
+              if(w3Res.ok && w3Data.success){
+                  successGmail();
+                  return;
+              }
+              throw new Error("web3 failed");
+          } catch(err1) {
+              // 2ND TRY: FormSubmit
+              try {
+                  var fd = new FormData();
+                  fd.append("Full_Name", name);
+                  fd.append("WhatsApp_Number", waNum);
+                  fd.append("Product", product);
+                  fd.append("Size", size);
+                  fd.append("Colour", colour);
+                  fd.append("Quantity", qty);
+                  fd.append("Delivery_Address", address);
+                  fd.append("Product_Picture_Link", picLink);
+                  fd.append("_subject", "New Order - OLA's Unisex Wears");
+                  fd.append("_template", "table");
+                  fd.append("_captcha", "false");
+
+                  var fsRes = await fetch("https://formsubmit.co/ajax/olasunisexwearcollection@gmail.com", {
+                      method: "POST",
+                      body: fd,
+                      headers: { 'Accept': 'application/json' }
+                  });
+                  if(fsRes.ok){
+                      successGmail();
+                      return;
+                  }
+                  throw new Error("formsubmit failed");
+              } catch(err2) {
+                  // 3RD TRY: WhatsApp
                   sendToWhatsApp();
               }
-          }).catch(function() {
-              clearTimeout(timeout);
-              // Network error OR FormSubmit 521 down -> go WhatsApp, no error again
-              sendToWhatsApp();
-          });
+          }
       });
-        // Same 100 products, so order preview go match shop
+
         var productData = [
         { n:1, name:"Brown Keyhole Draped Gown" },{ n:2, name:"Shimmer Shirt & Shorts Set - Green & Pink" },
         { n:3, name:"Striped Henley T-Shirt" },{ n:4, name:"Striped Henley T-Shirt" },
@@ -191,7 +220,6 @@
         { n:99, name:"Brown 2-Piece Set" },{ n:100, name:"Keyhole Draped Gown" }
         ];
 
-        // ===== NEW: Load new cloths wey owner add for admin =====
         var customOrder = [];
         try{ customOrder = JSON.parse(localStorage.getItem("ola_custom_products") || "[]"); }catch(e){ customOrder = []; }
         var allOrderProducts = productData.concat(customOrder);
@@ -200,9 +228,12 @@
         var previewImg = document.getElementById("previewImg");
         var previewName = document.getElementById("previewName");
         var previewNote = document.getElementById("previewNote");
-        var pictureLinkInput = document.getElementById("productPictureLink");
 
-        // Fill select with 100 + new ones
+        var pictureLinkInput = document.createElement("input");
+        pictureLinkInput.type = "hidden";
+        pictureLinkInput.id = "productPictureLink";
+        document.getElementById("myForm").appendChild(pictureLinkInput);
+
         allOrderProducts.forEach(function(p){
           var opt = document.createElement("option");
           opt.value = p.name;
@@ -210,27 +241,17 @@
           productSelect.appendChild(opt);
         });
 
-        // Come from Home / Shop: order.html?product=...
         var params = new URLSearchParams(window.location.search);
         var comingProduct = params.get("product");
         var comingImage = params.get("image") || "";
 
         function getImageForProduct(name){
-          // 1. Check new cloths from admin FIRST - no use long link again
           for(var i=0;i<customOrder.length;i++){
-            if(customOrder[i].name === name){
-              return customOrder[i].image;
-            }
+            if(customOrder[i].name === name){ return customOrder[i].image; }
           }
-          // 2. If home/shop send picture, use am ONLY if e no be long data: picture
-          if(comingImage && name === comingProduct && comingImage.indexOf("data:") !== 0){
-            return comingImage;
-          }
-          // 3. Check old 100 cloths
+          if(comingImage && name === comingProduct && comingImage.indexOf("data:") !== 0){ return comingImage; }
           for(var j=0;j<productData.length;j++){
-            if(productData[j].name === name){
-              return "whatsapp (" + productData[j].n + ").jpeg";
-            }
+            if(productData[j].name === name){ return "whatsapp (" + productData[j].n + ").jpeg"; }
           }
           return "";
         }
@@ -238,7 +259,6 @@
         function updatePreview(){
           var selected = productSelect.value;
           var image = getImageForProduct(selected);
-
           if(!selected || !image){
             previewImg.style.display = "none";
             previewName.textContent = "No Product Selected Yet";
@@ -250,7 +270,6 @@
           previewImg.src = image;
           previewName.textContent = selected;
           previewNote.textContent = "This picture will be sent with your order.";
-          // OPTION 1 - FIX FOR NEW CLOTHS: data: picture no fit go Gmail
           if(image.indexOf("data:") === 0){
             pictureLinkInput.value = "CUSTOM PRODUCT - Picture not on GitHub yet. Name: " + selected + " - Ask customer on WhatsApp for picture";
           } else if(image.indexOf("http") === 0){
@@ -261,25 +280,16 @@
           }
         }
 
-        productSelect.addEventListener("change", function(){
-          // If user change select manually, no use old comingImage again
-          comingImage = "";
-          updatePreview();
-        });
+        productSelect.addEventListener("change", function(){ comingImage = ""; updatePreview(); });
 
         if(comingProduct){
           for(var i=0;i<productSelect.options.length;i++){
-            if(productSelect.options[i].value === comingProduct){
-              productSelect.selectedIndex = i;
-              break;
-            }
+            if(productSelect.options[i].value === comingProduct){ productSelect.selectedIndex = i; break; }
           }
           if(productSelect.value !== comingProduct){
             var opt2 = document.createElement("option");
-            opt2.value = comingProduct;
-            opt2.textContent = comingProduct;
-            productSelect.appendChild(opt2);
-            productSelect.value = comingProduct;
+            opt2.value = comingProduct; opt2.textContent = comingProduct;
+            productSelect.appendChild(opt2); productSelect.value = comingProduct;
           }
         }
         updatePreview();
