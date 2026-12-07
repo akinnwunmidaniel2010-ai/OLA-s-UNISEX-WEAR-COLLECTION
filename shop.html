@@ -8,7 +8,8 @@
 </head>
 <body>
     <header class="header">
-        <h1 class="h1">OLA's UNISEX <br><span class="span-head">WEARS COLLECTION</span></h1>
+        <!-- CLICK THIS LOGO = ADMIN, E GO ASK PASSWORD -->
+        <h1 class="h1" id="adminLogo" style="cursor:pointer;" title="Admin">OLA's UNISEX <br><span class="span-head">WEARS COLLECTION</span></h1>
         <nav class="nav">
             <a href="index.html">Home</a>
             <a href="shop.html" class="active">Shop</a>
@@ -19,12 +20,14 @@
 
     <h1 class="shop-title">SHOP <span>WHAT YOU WANT</span></h1>
 
+    <!-- SEARCH -->
     <div class="search-box">
         <input type="text" id="searchInput" placeholder="Search e.g jeans, hoodie, gown, bracelet...">
         <button id="searchBtn">Search</button>
         <button id="clearBtn">Clear</button>
     </div>
 
+    <!-- CATEGORY -->
     <div class="category-box" id="categoryBox">
         <button class="cat-btn active" data-cat="All">All</button>
         <button class="cat-btn" data-cat="Jeans">Jeans</button>
@@ -42,37 +45,25 @@
         <button class="cat-btn" data-cat="Jewelry">Jewelry</button>
     </div>
 
-    <p class="count" id="countText">Loading products...</p>
+    <p class="count" id="countText">Showing 100 products</p>
+
     <div class="shop-grid" id="shopGrid"></div>
     <p class="no-result" id="noResult" style="display:none;">No product found. Try another word or category.</p>
 
     <script>
-        // ===== GOOGLE SHEET - OPTION B =====
-        var SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRuondewd9BUD4HnrU8eUnGWTXIcxV0dsahaNPPD65JlOKmCpfJ1oiJejVQO4VfaGeiOe-IzGYCht_y/pub?output=csv";
-
-        function fixDriveLink(link){
-            if(!link) return "";
-            link = link.trim();
-            var m = link.match(/\/d\/([^\/]+)/);
-            if(link.includes("drive.google.com") && m){
-                return "https://drive.google.com/uc?export=view&id=" + m[1];
+        // ===== SECRET ADMIN DOOR =====
+        var ADMIN_PASSWORD = "Ola12345678";
+        document.getElementById("adminLogo").addEventListener("click", function(){
+            var pass = prompt("Enter Admin Password to open Admin Page:");
+            if(pass === null){ return; }
+            if(pass === ADMIN_PASSWORD){
+                sessionStorage.setItem("ola_admin", "yes");
+                window.location.href = "admin.html";
+            } else {
+                alert("Wrong password! You cannot enter Admin Page.");
             }
-            return link;
-        }
-        function csvToRows(csv){
-            var rows=[], row=[], cur="", inQ=false;
-            for(var i=0;i<csv.length;i++){
-                var c=csv[i];
-                if(c=='"'){ inQ=!inQ; }
-                else if(c==',' && !inQ){ row.push(cur); cur=""; }
-                else if((c=='\n'||c=='\r') && !inQ){ if(cur!==""||row.length){ row.push(cur); rows.push(row); row=[]; cur=""; } }
-                else cur+=c;
-            }
-            if(cur!==""||row.length){ row.push(cur); rows.push(row); }
-            return rows;
-        }
+        });
 
-        // ===== YOUR OLD 100 PRODUCTS - KEEP AM =====
         var products = [
         { n:1, name:"Brown Keyhole Draped Gown", cat:"Gown" },
         { n:2, name:"Shimmer Shirt & Shorts Set - Green & Pink", cat:"Up and down" },
@@ -176,7 +167,11 @@
         { n:100, name:"Keyhole Draped Gown", cat:"Gown" }
         ];
 
-        var allProducts = products.slice();
+        // Load new cloths wey owner add for admin page
+        var customProducts = [];
+        try{ customProducts = JSON.parse(localStorage.getItem("ola_custom_products") || "[]"); }catch(e){ customProducts = []; }
+        var allProducts = products.concat(customProducts);
+
         var shopGrid = document.getElementById("shopGrid");
         var searchInput = document.getElementById("searchInput");
         var countText = document.getElementById("countText");
@@ -195,16 +190,20 @@
                 '<img class="imm" src="' + image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'whatsapp (1).jpeg\';">' +
                 '<p class="brand">' + p.name + '</p>' +
                 '<span class="cat-tag">' + p.cat + '</span>' +
+                // FIX URI TOO LONG: No put picture inside button again, only product name
                 '<button class="shop-buttim" data-product="' + p.name + '">SHOP NOW</button>';
                 shopGrid.appendChild(div);
             });
+            // SHOP NOW -> order.html with product name ONLY, same as home
             document.querySelectorAll(".shop-buttim").forEach(function(btn){
                 btn.addEventListener("click", function(){
                     var product = btn.getAttribute("data-product");
+                    // FIX: No send image for link, order page go load am from localStorage by name
                     window.location.href = "order.html?product=" + encodeURIComponent(product);
                 });
             });
         }
+
         function filter(){
             var q = searchInput.value.toLowerCase().trim();
             var filtered = allProducts.filter(function(p){
@@ -214,9 +213,11 @@
             });
             show(filtered);
         }
+
         document.getElementById("searchBtn").addEventListener("click", filter);
         document.getElementById("clearBtn").addEventListener("click", function(){ searchInput.value=""; currentCat="All"; document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active")); document.querySelector(".cat-btn[data-cat='All']").classList.add("active"); show(allProducts); });
-        searchInput.addEventListener("keyup", function(e){ filter(); });
+        searchInput.addEventListener("keyup", function(e){ if(e.key==="Enter") filter(); else filter(); });
+
         document.querySelectorAll(".cat-btn").forEach(function(btn){
             btn.addEventListener("click", function(){
                 document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active"));
@@ -226,26 +227,7 @@
             });
         });
 
-        // Show old products first, then load Sheet and add new ones
         show(allProducts);
-        fetch(SHEET_CSV).then(r=>r.text()).then(csv=>{
-            var rows = csvToRows(csv);
-            var sheetProducts = [];
-            for(var i=1;i<rows.length;i++){
-                var name = (rows[i][0]||"").trim();
-                var img = fixDriveLink(rows[i][1]||"");
-                var cat = (rows[i][2]||"").trim() || "Tops";
-                if(!name) continue;
-                // Avoid duplicate if name already dey for old list
-                var exists = allProducts.some(function(p){ return p.name.toLowerCase()===name.toLowerCase(); });
-                if(exists) continue;
-                sheetProducts.push({ n: 1000+i, name:name, cat:cat, image: img });
-            }
-            if(sheetProducts.length){
-                allProducts = sheetProducts.concat(allProducts);
-                filter();
-            }
-        }).catch(function(e){ console.log("Sheet load fail", e); });
     </script>
 </body>
 </html>
