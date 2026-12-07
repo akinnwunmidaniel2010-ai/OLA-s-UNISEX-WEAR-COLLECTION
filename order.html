@@ -71,37 +71,70 @@
     </section>
 
     <script>
+      // NEW: Gmail first, if Gmail fail -> WhatsApp with picture link
       document.getElementById("myForm").addEventListener("submit", function(e) {
           e.preventDefault();
+          var form = this;
+          var sendBtn = form.querySelector(".order-btn");
+          var formData = new FormData(form);
 
-          const form = this;
-          const formData = new FormData(form);
-          const sendBtn = form.querySelector(".order-btn");
-
-          // FIX 1 - SHOW LOADING
           sendBtn.disabled = true;
           sendBtn.textContent = "Sending Order... Please wait...";
+
+          // Function to send to WhatsApp as backup
+          function sendToWhatsApp(){
+              var name = form.querySelector('[name="Full_Name"]').value;
+              var waNum = form.querySelector('[name="WhatsApp_Number"]').value;
+              var product = form.querySelector('[name="Product"]').value;
+              var size = form.querySelector('[name="Size"]:checked') ? form.querySelector('[name="Size"]:checked').value : "";
+              var colour = form.querySelector('[name="Colour"]').value;
+              var qty = form.querySelector('[name="Quantity"]').value;
+              var address = form.querySelector('[name="Delivery_Address"]').value;
+              var picLink = document.getElementById("productPictureLink").value;
+
+              var msg = "NEW ORDER - OLA'S UNISEX WEARS%0A%0A"
+                + "Full Name: " + encodeURIComponent(name) + "%0A"
+                + "WhatsApp Number: " + encodeURIComponent(waNum) + "%0A"
+                + "Product: " + encodeURIComponent(product) + "%0A"
+                + "Size: " + encodeURIComponent(size) + "%0A"
+                + "Colour: " + encodeURIComponent(colour) + "%0A"
+                + "Quantity: " + encodeURIComponent(qty) + "%0A"
+                + "Delivery Address: " + encodeURIComponent(address) + "%0A"
+                + "Product Picture Link: " + encodeURIComponent(picLink);
+
+              // Your shop WhatsApp - 08088352029 = 2348088352029
+              window.open("https://wa.me/2348088352029?text=" + msg, "_blank");
+
+              sendBtn.disabled = false;
+              sendBtn.textContent = "SEND ORDER";
+              alert("Gmail dey down now, so we don carry your order go WhatsApp. Just press SEND for WhatsApp to complete am.");
+              form.reset();
+          }
+
+          // Try Gmail first - with 8 seconds timeout
+          var controller = new AbortController();
+          var timeout = setTimeout(function(){ controller.abort(); }, 8000);
 
           fetch("https://formsubmit.co/ajax/olasunisexwearcollection@gmail.com", {
               method: "POST",
               body: formData,
-              headers: { 'Accept': 'application/json' }
+              headers: { 'Accept': 'application/json' },
+              signal: controller.signal
           }).then(function(response) {
-              // BACK TO NORMAL
+              clearTimeout(timeout);
               sendBtn.disabled = false;
               sendBtn.textContent = "SEND ORDER";
-
               if(response.ok){
                   alert("Thanks, Your order have been submitted, we will get to you as soon as possible!");
                   form.reset();
-                  alert("We go get back to you as soon as we receive your order, and contact you through the number you input.");
               } else {
-                  alert("FormSubmit never activate yet. Go Gmail and click Activate email from FormSubmit, then try again.");
+                  // Gmail / FormSubmit reject am -> go WhatsApp
+                  sendToWhatsApp();
               }
           }).catch(function() {
-              sendBtn.disabled = false;
-              sendBtn.textContent = "SEND ORDER";
-              alert("Network error, try again!");
+              clearTimeout(timeout);
+              // Network error OR FormSubmit 521 down -> go WhatsApp, no error again
+              sendToWhatsApp();
           });
       });
         // Same 100 products, so order preview go match shop
